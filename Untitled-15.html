@@ -1,0 +1,3356 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>閃身步</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #101827;
+    color: white;
+    font-family: Arial, "Microsoft JhengHei", sans-serif;
+    text-align: center;
+}
+
+h1 {
+    margin: 20px 0 8px;
+}
+
+.screen {
+    width: min(900px, 95vw);
+    margin: 25px auto;
+    padding: 25px;
+    background: #1c2b40;
+    border-radius: 18px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.subtitle {
+    color: #b9d4ec;
+    margin-bottom: 22px;
+}
+
+.subject-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+}
+
+.subject-btn {
+    padding: 18px 8px;
+    background: #293d55;
+    border: 2px solid #53677e;
+    border-radius: 12px;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+}
+
+.subject-btn:hover {
+    background: #385878;
+}
+
+.subject-btn.selected {
+    background: #087fbd;
+    border-color: #8bd5ff;
+}
+
+.time-options {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin: 25px 0;
+}
+
+.time-btn {
+    width: 150px;
+    padding: 22px 10px;
+    background: #293d55;
+    border: 2px solid #53677e;
+    border-radius: 12px;
+    color: white;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.time-btn.selected {
+    background: #087fbd;
+    border-color: #8bd5ff;
+}
+
+.main-btn {
+    padding: 14px 32px;
+    border: none;
+    border-radius: 10px;
+    background: #159fe5;
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    margin: 8px;
+}
+
+.main-btn:hover {
+    background: #087bbd;
+}
+
+.back-btn {
+    background: #53677e;
+}
+
+#gameScreen {
+    width: 100%;
+    margin: 15px auto;
+}
+
+#game {
+    display: block;
+    width: min(960px, 96vw);
+    height: auto;
+    margin: 10px auto;
+    border: 3px solid white;
+    border-radius: 12px;
+    background: #8bd5ff;
+}
+
+#info {
+    font-size: 21px;
+    margin: 12px;
+}
+
+#status {
+    color: #ffe58a;
+    font-size: 18px;
+    margin: 12px;
+}
+
+#gesture {
+    color: #8be9ff;
+    font-size: 20px;
+    margin: 10px;
+}
+
+#camera {
+    width: 180px;
+    height: 135px;
+    object-fit: cover;
+    transform: scaleX(-1);
+    border: 2px solid white;
+    border-radius: 10px;
+    position: fixed;
+    right: 12px;
+    bottom: 12px;
+    background: black;
+}
+
+#selectedInfo {
+    color: #8bd5ff;
+    font-size: 20px;
+    margin: 15px;
+}
+
+#help {
+    width: min(800px, 95vw);
+    margin: 15px auto 30px;
+    padding: 15px;
+    line-height: 1.9;
+    background: #1c2b40;
+    border-radius: 12px;
+}
+
+@media (max-width: 600px) {
+    .subject-grid {
+        grid-template-columns: 1fr;
+    }
+
+    #camera {
+        position: static;
+        display: block;
+        margin: 10px auto;
+    }
+}
+/* 玩家暱稱 */
+#playerName {
+    width: min(350px, 90%);
+    padding: 13px;
+    margin: 12px;
+    border-radius: 10px;
+    border: 2px solid #53677e;
+    background: #101827;
+    color: white;
+    font-size: 18px;
+    text-align: center;
+}
+
+/* 排行榜 */
+#leaderboard {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    font-size: 16px;
+}
+
+#leaderboard th,
+#leaderboard td {
+    padding: 12px 6px;
+    border-bottom: 1px solid #53677e;
+}
+
+#leaderboard th {
+    background: #087fbd;
+    color: white;
+}
+
+#leaderboard tr:nth-child(even) {
+    background: #293d55;
+}
+
+#leaderboard tr:nth-child(odd) {
+    background: #1c2b40;
+}
+
+#leaderboard td {
+    color: white;
+}
+
+#resultInfo {
+    color: #8bd5ff;
+    font-size: 20px;
+    line-height: 2;
+    margin: 15px;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+</style>
+</head>
+
+<body>
+
+<h1>✈️ 閃身步</h1>
+
+<!-- ======================
+     第一頁：選擇科目
+====================== -->
+
+<div id="subjectScreen" class="screen">
+
+    <h2>📚 第一步：選擇挑戰科目</h2>
+
+    <p class="subtitle">
+        選擇你想挑戰的知識領域
+    </p>
+
+    <div class="subject-grid">
+
+        <button class="subject-btn" data-subject="common">
+            🌍 共同科目
+        </button>
+
+        <button class="subject-btn" data-subject="math">
+            📘 學測數學
+        </button>
+
+        <button class="subject-btn" data-subject="classics">
+            📜 國學常識
+        </button>
+
+        <button class="subject-btn" data-subject="natural">
+            🔬 學測自然
+        </button>
+
+        <button class="subject-btn" data-subject="social">
+            🌏 學測社會
+        </button>
+
+        <button class="subject-btn" data-subject="calculus">
+            📐 微積分
+        </button>
+
+        <button class="subject-btn" data-subject="computer">
+            💻 計算機概論
+        </button>
+
+        <button class="subject-btn" data-subject="programming">
+            ⌨️ 程式設計
+        </button>
+
+        <button class="subject-btn" data-subject="circuit">
+            ⚡ 電路學
+        </button>
+
+        <button class="subject-btn" data-subject="signals">
+            〰️ 訊號與系統
+        </button>
+
+    </div>
+
+    <button class="main-btn" id="nextBtn">
+        下一步：選擇時間 →
+    </button>
+
+    <br>
+
+    <button class="main-btn" id="leaderboardBtn">
+    🏆 歷史排行榜
+    </button>
+
+</div>
+
+
+<!-- ======================
+     第二頁：選擇時間
+====================== -->
+
+<div id="timeScreen" class="screen hidden">
+
+    <h2>⏱️ 第二步：選擇答題時間</h2>
+
+    <div id="selectedInfo"></div>
+
+    <h3>👤 輸入玩家暱稱</h3>
+
+    <input
+        type="text"
+        id="playerName"
+        maxlength="12"
+        placeholder="請輸入你的暱稱"
+    >
+
+    <p class="subtitle">
+        撞到水管後，需要在指定時間內完成回答
+    </p>
+
+    <div class="time-options">
+
+        <button class="time-btn" data-time="12">
+            12 秒
+        </button>
+
+        <button class="time-btn selected" data-time="20">
+            20 秒
+        </button>
+
+        <button class="time-btn" data-time="36">
+            36 秒
+        </button>
+
+    </div>
+
+    <p id="cameraStatus">
+        請開啟鏡頭才能開始遊戲
+    </p>
+
+    <button class="main-btn" id="cameraBtn">
+        📷 開啟鏡頭
+    </button>
+
+    <br>
+
+    <button class="main-btn back-btn" id="backBtn">
+        ← 返回選擇科目
+    </button>
+
+    <button class="main-btn" id="startBtn">
+        🚀 開始遊戲
+    </button>
+
+</div>
+
+<!-- ======================
+     歷史排行榜
+====================== -->
+
+<div id="leaderboardScreen" class="screen hidden">
+
+    <h2>🏆 閃身步歷史排行榜</h2>
+
+    <p class="subtitle">
+        所有玩家的歷史成績，依最終分數排序
+    </p>
+
+    <div class="table-wrap">
+
+        <table id="leaderboard">
+
+            <thead>
+                <tr>
+                    <th>排名</th>
+                    <th>玩家暱稱</th>
+                    <th>最終分數</th>
+                    <th>答對率</th>
+                </tr>
+            </thead>
+
+            <tbody id="leaderboardBody">
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <p id="leaderboardEmpty">
+        目前還沒有歷史紀錄，快來挑戰吧！
+    </p>
+
+    <button class="main-btn back-btn" id="leaderboardBackBtn">
+        ← 返回首頁
+    </button>
+
+</div>
+
+<!-- ======================
+     第三頁：遊戲畫面
+====================== -->
+
+<div id="gameScreen" class="hidden">
+
+    <div id="info">
+        分數：<span id="score">0</span>
+        ｜生命：<span id="life">3</span>
+    </div>
+
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <div id="status">
+        遊戲準備中
+    </div>
+
+    <div id="gesture">
+        目前手勢：尚未辨識
+    </div>
+
+    <button class="main-btn" id="restartBtn">
+        重新開始
+    </button>
+
+    <button class="main-btn back-btn" id="menuBtn">
+        返回設定
+    </button>
+
+</div>
+
+
+<video id="camera" autoplay playsinline muted></video>
+
+
+<div id="help">
+    <b>🎮 遊戲操作方式</b><br>
+    1. 頭部往上移動，角色往上飛。<br>
+    2. 頭部往下移動，角色往下飛。<br>
+    3. 躲避上方和下方的水管。<br>
+    4. 達到 400 分後，會出現魚群障礙物。<br>
+    5. 達到 580 分後，水管變成聖誕樹，魚變成麋鹿，並開始下雪。<br>
+    6. 撞到障礙物，都會進入知識問答。<br>
+    7. 比出 1、2、3、4 根手指選擇答案。<br>
+    8. 答對加 10 分，答錯或逾時扣 1 條生命。<br>
+</div>
+
+
+<script type="module">
+
+import {
+    FaceLandmarker,
+    HandLandmarker,
+    FilesetResolver
+} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+
+
+// ==================================
+// DOM
+// ==================================
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const video = document.getElementById("camera");
+
+const subjectScreen = document.getElementById("subjectScreen");
+const timeScreen = document.getElementById("timeScreen");
+const gameScreen = document.getElementById("gameScreen");
+
+const scoreText = document.getElementById("score");
+const lifeText = document.getElementById("life");
+
+const statusText = document.getElementById("status");
+const gestureText = document.getElementById("gesture");
+
+const cameraStatus = document.getElementById("cameraStatus");
+const selectedInfo = document.getElementById("selectedInfo");
+
+const W = canvas.width;
+const H = canvas.height;
+
+
+// ==================================
+// 題庫：每科 25 題
+// ==================================
+
+const questionBank = {
+
+common: [
+    ["下列哪一個是太陽系的行星？",["月球","火星","太陽","北極星"],1],
+    ["水的化學式是什麼？",["CO2","H2O","O2","NaCl"],1],
+    ["台灣的首都是哪裡？",["台中","高雄","台北","台南"],2],
+    ["一年有幾個月？",["10","11","12","13"],2],
+    ["下列哪一個是哺乳類？",["鯨魚","鯊魚","鱷魚","企鵝"],0],
+    ["地球繞著什麼運行？",["月球","火星","太陽","木星"],2],
+    ["下列哪一個是程式語言？",["Python","Chrome","Windows","Google"],0],
+    ["人體主要負責呼吸的器官是？",["胃","肺","肝臟","腎臟"],1],
+    ["一年中有幾個季節？",["2","3","4","5"],2],
+    ["下列哪一個是能源？",["太陽能","塑膠袋","玻璃杯","紙張"],0],
+
+    ["世界上最大的海洋是哪一個？",["大西洋","印度洋","太平洋","北冰洋"],2],
+    ["下列哪一個是台灣的最高峰？",["玉山","阿里山","雪山","合歡山"],0],
+    ["光速在真空中約為每秒多少公里？",["3,000","30,000","300,000","3,000,000"],2],
+    ["下列哪一個不是五大洲之一？",["亞洲","歐洲","非洲","北極洲"],3],
+    ["人體正常有幾顆恆齒（不含智齒）？",["20","24","28","32"],2],
+    ["下列哪一種動物是卵生？",["狗","貓","雞","牛"],2],
+    ["地球的大氣層中含量最多的氣體是？",["氧氣","氮氣","二氧化碳","氫氣"],1],
+    ["下列哪一個國家位於歐洲？",["日本","巴西","法國","埃及"],2],
+    ["彩虹通常有幾種顏色？",["5","6","7","8"],2],
+    ["下列哪一個單位用來測量電流？",["伏特","安培","瓦特","歐姆"],1],
+
+    ["植物主要透過哪個部位吸收水分？",["花朵","葉片","根部","果實"],2],
+    ["下列哪一個是世界上最大的哺乳動物？",["非洲象","藍鯨","長頸鹿","河馬"],1],
+    ["台灣位於哪一個海域？",["地中海","加勒比海","西太平洋","北海"],2],
+    ["下列哪一個是可再生能源？",["煤炭","石油","天然氣","風力"],3],
+    ["人體中負責輸送血液的器官是？",["肺","心臟","胃","腎臟"],1]
+],
+
+math: [
+    ["若 2x + 4 = 10，x 等於多少？",["2","3","4","5"],1],
+    ["3² + 4² 等於多少？",["12","20","25","49"],2],
+    ["函數 y = 2x + 1 的斜率為何？",["1","2","3","4"],1],
+    ["若 x² = 16，x 的正值為何？",["2","4","8","16"],1],
+    ["三角形內角和為幾度？",["90","180","270","360"],1],
+    ["1/2 + 1/4 等於多少？",["1/4","1/2","3/4","1"],2],
+    ["若 f(x)=x²，則 f(3) 為何？",["6","9","12","18"],1],
+    ["直徑為 10 的圓，半徑是多少？",["2","5","10","20"],1],
+    ["log₁₀100 等於多少？",["1","2","10","100"],1],
+    ["機率不可能小於多少？",["-1","0","1","10"],1],
+
+    ["若 f(x)=3x-5，則 f(4) 等於多少？",["5","7","9","12"],1],
+    ["等差數列 3、7、11、15……的第 10 項是多少？",["35","37","39","41"],2],
+    ["若 x+y=10，且 x-y=2，則 x 等於多少？",["4","5","6","8"],2],
+    ["二次函數 y=x²-4x+3 的對稱軸為何？",["x=1","x=2","x=3","x=4"],1],
+    ["從 5 個人中選出 2 個人，總共有幾種選法？",["5","10","15","20"],1],
+    ["擲一顆公平骰子，出現偶數的機率是多少？",["1/6","1/3","1/2","2/3"],2],
+    ["若 sin 30° 等於多少？",["0","1/2","√2/2","1"],1],
+    ["座標平面上，點 (0,0) 與 (3,4) 的距離是多少？",["3","4","5","7"],2],
+    ["若 log₂8=x，則 x 等於多少？",["2","3","4","8"],1],
+    ["函數 f(x)=x³ 的導數為何？",["x²","2x","3x²","3x"],2],
+
+    ["若一組資料為 2、4、6、8、10，其中位數是多少？",["4","5","6","8"],2],
+    ["若向量 a=(2,3)，b=(1,4)，則 a+b 為何？",["(1,1)","(2,7)","(3,7)","(3,12)"],2],
+    ["圓的半徑為 3，則其面積為何？",["3π","6π","9π","12π"],2],
+    ["若 lim(x→2)(3x+1)，其值為何？",["5","6","7","8"],2],
+    ["函數 f(x)=x²-6x+5 的最小值為何？",["-5","-4","-3","0"],1]
+],
+
+classics: [
+    ["《論語》的作者主要與誰有關？",["孔子及弟子","孟子","荀子","韓非子"],0],
+    ["「學而時習之」出自哪一本書？",["孟子","論語","莊子","史記"],1],
+    ["「桃花源記」的作者是誰？",["李白","杜甫","陶淵明","蘇軾"],2],
+    ["「唐宋八大家」中屬於唐代的是？",["韓愈","蘇軾","歐陽修","王安石"],0],
+    ["《史記》的作者是誰？",["司馬光","司馬遷","班固","班超"],1],
+    ["「床前明月光」的作者是誰？",["杜甫","李白","白居易","王維"],1],
+    ["「三人行，必有我師焉」出自？",["論語","孟子","詩經","左傳"],0],
+    ["《紅樓夢》的作者一般認為是？",["施耐庵","羅貫中","曹雪芹","吳承恩"],2],
+    ["「出師表」的作者是誰？",["諸葛亮","曹操","司馬懿","劉備"],0],
+    ["「詩仙」通常指哪位詩人？",["杜甫","李白","白居易","李商隱"],1],
+
+    ["《孟子》主要記載哪位思想家的言行與思想？",["孔子","孟子","荀子","老子"],1],
+    ["「先天下之憂而憂，後天下之樂而樂」出自哪篇文章？",["岳陽樓記","醉翁亭記","赤壁賦","師說"],0],
+    ["《史記》屬於哪一種史書體例？",["編年體","紀傳體","國別體","語錄體"],1],
+    ["「詩聖」通常指哪位詩人？",["李白","杜甫","王維","白居易"],1],
+    ["《水滸傳》的作者一般認為是誰？",["羅貫中","施耐庵","吳承恩","曹雪芹"],1],
+    ["「學而不思則罔，思而不學則殆」主要強調什麼？",["學習應兼顧思考","讀書不需要思考","只要思考就能成功","學習應避免提問"],0],
+    ["「醉翁之意不在酒」出自哪位作者的作品？",["歐陽修","蘇軾","王安石","韓愈"],0],
+    ["「比喻」是運用什麼方式表達？",["誇大事實","以相似事物說明另一事物","重複相同語句","將事物人格化"],1],
+    ["「亡羊補牢」最接近下列哪個意思？",["事情已經無法挽回","犯錯後及時補救","做事毫無計畫","遇到困難就放棄"],1],
+    ["「一鼓作氣」最適合形容哪種情況？",["趁著氣勢旺盛時完成事情","反覆猶豫不決","做事拖延","遇到困難就停止"],0],
+
+    ["《詩經》中的「風、雅、頌」主要是什麼分類？",["詩歌內容與音樂類別","文章修辭","歷史年代","作者身分"],0],
+    ["「滄海一粟」最接近下列哪個意思？",["數量非常龐大","個人相對於廣大事物十分渺小","事情進展快速","人生變化無常"],1],
+    ["「學富五車」通常用來形容什麼？",["財富很多","學識淵博","身體強健","行動迅速"],1],
+    ["下列哪一部作品屬於唐代傳奇小說？",["長恨歌傳","桃花源記","出師表","岳陽樓記"],0],
+    ["「採菊東籬下，悠然見南山」呈現出哪一種生活態度？",["追求功名","悠閒恬淡、親近自然","感嘆戰亂","追求權勢"],1]
+],
+
+natural: [
+    ["細胞中負責控制遺傳資訊的構造是？",["粒線體","細胞核","液胞","細胞膜"],1],
+    ["光合作用主要發生在哪個胞器？",["粒線體","葉綠體","核糖體","高基氏體"],1],
+    ["力的國際單位是？",["焦耳","瓦特","牛頓","安培"],2],
+    ["水在標準大氣壓下的沸點約為？",["0°C","50°C","100°C","150°C"],2],
+    ["地球大氣中含量最多的氣體是？",["氧氣","氮氣","二氧化碳","氫氣"],1],
+    ["酸性溶液的 pH 通常？",["小於 7","等於 7","大於 7","等於 14"],0],
+    ["電流的單位是？",["伏特","歐姆","安培","瓦特"],2],
+    ["人體血液中負責運送氧氣的主要細胞是？",["白血球","紅血球","血小板","神經細胞"],1],
+    ["下列哪一個是可再生能源？",["煤炭","石油","天然氣","風力"],3],
+    ["聲音不能在哪種環境中傳播？",["水中","空氣中","真空中","固體中"],2],
+
+    ["一物體質量為 2 kg，受到 10 N 的合力，其加速度為多少？",["2 m/s²","5 m/s²","10 m/s²","20 m/s²"],1],
+    ["物體從靜止開始自由落下，忽略空氣阻力，其速度會如何變化？",["保持不變","逐漸增加","逐漸減少","先增加後減少"],1],
+    ["串聯電路中，各電阻上的哪個物理量相同？",["電壓","電流","電阻","功率"],1],
+    ["下列哪一種粒子帶有負電？",["質子","中子","電子","原子核"],2],
+    ["一莫耳物質約含有多少個粒子？",["6.02×10²³","3.00×10⁸","9.8","1.60×10⁻¹⁹"],0],
+    ["下列哪一種變化屬於化學變化？",["冰融化","水蒸發","鐵生鏽","玻璃破裂"],2],
+    ["若某原子的原子序為 8，代表其原子核中有幾個質子？",["4","6","8","16"],2],
+    ["人體細胞進行有氧呼吸，主要產生能量的胞器是？",["葉綠體","粒線體","液胞","細胞壁"],1],
+    ["DNA 的主要功能為何？",["儲存遺傳資訊","分解食物","運送氧氣","製造細胞膜"],0],
+    ["自然選擇理論主要由哪位科學家提出？",["牛頓","達爾文","愛因斯坦","孟德爾"],1],
+
+    ["地震規模主要用來表示什麼？",["震源釋放的能量大小","震央距離","地表溫度","地震持續時間"],0],
+    ["造成四季變化的主要原因為何？",["地球與太陽距離變化","地球自轉速度改變","地球地軸傾斜且繞太陽公轉","月球繞地球公轉"],2],
+    ["下列哪一種雲常與強烈雷雨及劇烈天氣有關？",["卷雲","積雨雲","層雲","卷層雲"],1],
+    ["月球表面看起來有明暗變化，主要是因為什麼？",["月球本身發光變化","地球影子每天遮住月球","日、地、月相對位置改變","月球每天改變形狀"],2],
+    ["溫室效應主要是因為大氣中的部分氣體吸收什麼？",["地球放出的紅外線","所有可見光","地球內部的地震波","海洋中的鹽分"],0]
+],
+
+social: [
+    ["台灣位於哪一個海域？",["地中海","西太平洋","大西洋","北冰洋"],1],
+    ["民主政治中，人民通常透過什麼方式選出代表？",["世襲","選舉","抽籤","任命"],1],
+    ["地圖上表示距離比例的工具稱為？",["圖例","比例尺","指北針","等高線"],1],
+    ["台灣最高的山是？",["雪山","玉山","合歡山","阿里山"],1],
+    ["工業革命最早開始於哪個國家？",["法國","英國","德國","美國"],1],
+    ["聯合國成立於哪一年？",["1919","1939","1945","1960"],2],
+    ["地球最大的洲是？",["非洲","歐洲","亞洲","南美洲"],2],
+    ["下列哪一個屬於基本人權？",["受教育權","特權","世襲權","壟斷權"],0],
+    ["經濟學中，價格上升通常會使需求量？",["增加","減少","不變","變成零"],1],
+    ["台灣主要使用的貨幣是？",["日圓","美元","新台幣","人民幣"],2],
+
+    ["清朝末年，推動洋務運動的主要目的是？",["推翻清朝","學習西方技術以自強","建立共和制度","實施土地改革"],1],
+    ["下列哪一事件通常被視為法國大革命的開端？",["攻占巴士底監獄","美國獨立宣言","十月革命","工業革命"],0],
+    ["第二次世界大戰結束於哪一年？",["1918","1939","1945","1950"],2],
+    ["台灣夏季常受到哪一種氣候現象影響？",["寒流","颱風","極地氣團","極光"],1],
+    ["河流上游通常具有哪一種地形特徵？",["坡度較陡","地勢平坦","河道最寬","沉積作用最強"],0],
+    ["人口金字塔底部較寬，通常代表什麼現象？",["高齡人口比例高","出生率較高","人口完全停止成長","死亡率為零"],1],
+    ["全球暖化主要與大氣中哪一類氣體增加有關？",["溫室氣體","稀有氣體","惰性氣體","臭氧以外的所有氣體"],0],
+    ["下列哪一個國家屬於聯邦制國家？",["法國","日本","美國","台灣"],2],
+    ["市場中，當需求增加而供給不變時，均衡價格通常會？",["下降","上升","不變","變成零"],1],
+    ["中央銀行提高利率，通常可能產生什麼效果？",["增加借貸意願","降低借貸意願","使貨幣消失","使物價立即歸零"],1],
+
+    ["《馬關條約》簽訂於哪一場戰爭之後？",["甲午戰爭","第一次世界大戰","英法聯軍","八國聯軍"],0],
+    ["地中海型氣候的主要特徵為何？",["夏乾冬雨","全年多雨","夏雨冬乾","全年乾燥"],0],
+    ["在民主國家中，立法權主要由哪個機關行使？",["行政機關","立法機關","司法機關","軍事機關"],1],
+    ["機會成本的意思是什麼？",["所有支出的總和","選擇某方案時放棄的最佳替代方案價值","商品的市場價格","政府徵收的稅金"],1],
+    ["全球化可能帶來哪一種影響？",["國際交流減少","各國經濟與文化交流增加","國際貿易完全停止","所有國家制度相同"],1]
+],
+
+calculus: [
+    ["常數 5 的微分是多少？",["0","1","5","10"],0],
+    ["x² 的微分是多少？",["x","2x","x²","2"],1],
+    ["x³ 的微分是多少？",["x²","2x","3x²","3x"],2],
+    ["∫1 dx 的結果為何？",["1","x + C","0","x² + C"],1],
+    ["sin(x) 的微分為何？",["cos(x)","-cos(x)","sin(x)","-sin(x)"],0],
+    ["cos(x) 的微分為何？",["sin(x)","-sin(x)","cos(x)","-cos(x)"],1],
+    ["函數 f(x)=x 的不定積分為？",["x + C","x² + C","x²/2 + C","2x + C"],2],
+    ["eˣ 的微分為何？",["1","x eˣ","eˣ","ln(x)"],2],
+    ["常數函數 y=8 的圖形斜率為？",["0","1","8","無限大"],0],
+    ["若 f'(x)=0，代表函數在該點切線？",["垂直","水平","斜率為 1","不存在"],1],
+
+    ["x⁴ 的微分為何？",["4x³","3x²","x³","4x"],0],
+    ["若 f(x)=5x²，則 f'(x) 為何？",["5x","10x","10x²","2x"],1],
+    ["lim(x→2)(x²+3) 的值為何？",["5","6","7","8"],2],
+    ["∫2x dx 的結果為何？",["x + C","2x² + C","x² + C","2 + C"],2],
+    ["∫3x² dx 的結果為何？",["3x³ + C","x³ + C","6x + C","x² + C"],1],
+    ["若 f(x)=x²-4x，則 f'(2) 等於多少？",["-2","0","2","4"],1],
+    ["若 y=sin(x)，其二階導數為何？",["sin(x)","cos(x)","-sin(x)","-cos(x)"],2],
+    ["函數 f(x)=x² 的圖形在 x=0 時，切線斜率為何？",["-2","0","1","2"],1],
+    ["∫₀² x dx 的值為何？",["1","2","3","4"],1],
+    ["若 f'(x)>0，則函數在該區間通常呈現什麼情況？",["遞增","遞減","固定不變","沒有定義"],0],
+
+    ["lim(x→0) sin(x)/x 的值為何？",["0","1","∞","不存在"],1],
+    ["若 f(x)=x³-3x，則 f'(x) 為何？",["3x²-3","x²-3","3x-3","x³"],0],
+    ["函數 f(x)=x²-6x+8 的極小值出現在 x 等於多少？",["1","2","3","4"],2],
+    ["∫₀¹ 2x dx 的值為何？",["0","1","2","3"],1],
+    ["若 f(x)=ln(x)，則其導數為何？",["x","1/x","ln(x)","eˣ"],1]
+],
+
+computer: [
+    ["CPU 的主要功能是？",["資料儲存","執行指令","顯示畫面","連接網路"],1],
+    ["RAM 屬於哪一種記憶體？",["揮發性","唯讀","光學","永久儲存"],0],
+    ["二進位的 10 等於十進位多少？",["1","2","3","4"],1],
+    ["下列哪一個是作業系統？",["Windows","Python","HTML","Google"],0],
+    ["1 Byte 等於多少 bits？",["4","8","16","32"],1],
+    ["網頁常見的結構描述語言是？",["HTML","CPU","SQL","RAM"],0],
+    ["IP 位址主要用途是？",["辨識網路設備","播放音樂","編輯圖片","壓縮檔案"],0],
+    ["下列哪一個是輸入裝置？",["螢幕","喇叭","鍵盤","投影機"],2],
+    ["資料庫常用的查詢語言是？",["HTML","SQL","CSS","PNG"],1],
+    ["電腦中負責邏輯運算的單元是？",["ALU","RAM","SSD","GPU"],0],
+
+    ["十進位的 15 轉換成二進位為何？",["1010","1100","1111","1001"],2],
+    ["下列哪一種記憶體通常具有斷電後資料仍保留的特性？",["RAM","快取記憶體","ROM","暫存器"],2],
+    ["在 Python 中，len([1,2,3,4]) 的結果為何？",["3","4","5","10"],1],
+    ["Python 中，哪一個符號代表次方運算？",["*","//","**","%"],2],
+    ["下列哪一種資料結構採用先進先出（FIFO）原則？",["堆疊","佇列","樹狀結構","圖形"],1],
+    ["下列哪一種資料結構採用後進先出（LIFO）原則？",["佇列","陣列","堆疊","鏈結串列"],2],
+    ["演算法的時間複雜度 O(n) 通常代表什麼？",["執行時間固定","執行時間隨資料量線性增加","執行時間呈平方增加","執行時間隨資料量減少"],1],
+    ["下列哪一個是網頁樣式設計語言？",["HTML","CSS","SQL","Python"],1],
+    ["HTTPS 相較於 HTTP，主要增加了什麼？",["資料加密傳輸","增加螢幕解析度","提高硬碟容量","刪除網路位址"],0],
+    ["在關聯式資料庫中，主要用來唯一識別資料列的欄位稱為？",["外鍵","主鍵","索引值","欄位名稱"],1],
+
+    ["二進位的 1010 轉換成十進位是多少？",["8","9","10","12"],2],
+    ["Python 中，3 // 2 的結果為何？",["1","1.5","2","3"],0],
+    ["下列哪一種排序法在平均情況下具有 O(n log n) 時間複雜度？",["泡沫排序","選擇排序","合併排序","線性搜尋"],2],
+    ["DNS 的主要功能是什麼？",["將網域名稱轉換為 IP 位址","加密硬碟資料","管理電腦電源","壓縮圖片"],0],
+    ["在物件導向程式設計中，將資料與操作資料的方法結合稱為？",["繼承","封裝","多型","遞迴"],1]
+],
+
+programming: [
+    ["Python 使用哪個符號表示單行註解？",["//","#","/*","--"],1],
+    ["Python 中 print() 的用途是？",["輸入資料","輸出資料","刪除資料","停止程式"],1],
+    ["Python 中 list 的索引通常從幾開始？",["0","1","-1","2"],0],
+    ["用來判斷條件的關鍵字是？",["if","for","print","import"],0],
+    ["Python 中表示不等於的運算符號是？",["=","==","!=","<="],2],
+    ["range(5) 會產生幾個數字？",["4","5","6","7"],1],
+    ["Python 中定義函式使用哪個關鍵字？",["function","def","func","make"],1],
+    ["len([1,2,3]) 的結果是？",["1","2","3","4"],2],
+    ["Python 中布林值 True 的相反值是？",["False","None","0","True"],0],
+    ["for 迴圈主要用途是？",["重複執行","結束程式","輸入資料","建立檔案"],0],
+
+    ["Python 中 10 % 3 的結果為何？",["1","2","3","3.33"],0],
+    ["Python 中 10 // 3 的結果為何？",["1","2","3","3.33"],2],
+    ["執行 print(2 ** 3) 會輸出什麼？",["5","6","8","9"],2],
+    ["下列哪一個是合法的變數名稱？",["2name","my-name","my_name","class"],2],
+    ["Python 中 elif 的用途是？",["結束迴圈","增加其他條件判斷","定義函式","輸出資料"],1],
+    ["執行以下程式會輸出什麼？\nx = 5\nx += 3\nprint(x)",["5","3","8","15"],2],
+    ["下列哪一個方法可以在串列最後加入元素？",["add()","append()","insert_end()","push_back()"],1],
+    ["Python 中 dict 主要儲存哪一種資料？",["鍵值配對","只有數字","只有文字","圖片資料"],0],
+    ["執行 len('Python') 的結果為何？",["5","6","7","8"],1],
+    ["下列哪一個關鍵字可以提前結束迴圈？",["continue","break","return","pass"],1],
+
+    ["執行以下程式會輸出什麼？\nfor i in range(3):\n    print(i)",["1 2 3","0 1 2","0 1 2 3","3 2 1"],1],
+    ["Python 中 try 和 except 主要用來處理什麼？",["迴圈","例外錯誤","變數命名","資料排序"],1],
+    ["函式中的 return 主要用途是？",["重複執行","回傳結果","刪除變數","輸入資料"],1],
+    ["遞迴函式是指什麼？",["函式呼叫自己","函式沒有參數","函式只執行一次","函式不能回傳值"],0],
+    ["執行以下程式會輸出什麼？\na = [1,2,3]\na[0] = 9\nprint(a[0])",["1","2","3","9"],3]
+],
+
+circuit: [
+    ["電壓的單位是？",["安培","伏特","歐姆","瓦特"],1],
+    ["電流的單位是？",["安培","伏特","歐姆","焦耳"],0],
+    ["電阻的單位是？",["瓦特","伏特","歐姆","庫侖"],2],
+    ["歐姆定律的公式是？",["V=IR","P=IV²","R=VI","I=VR"],0],
+    ["串聯電路中，各元件的電流通常？",["相同","不同","為零","無限大"],0],
+    ["並聯電路中，各支路兩端電壓通常？",["相同","不同","為零","無限大"],0],
+    ["電功率的單位是？",["安培","瓦特","歐姆","伏特"],1],
+    ["理想電壓源的內阻為？",["無限大","零","1 歐姆","10 歐姆"],1],
+    ["電容的單位是？",["法拉","亨利","歐姆","瓦特"],0],
+    ["電感的單位是？",["法拉","亨利","伏特","安培"],1],
+
+    ["當電壓為 12V，電阻為 4Ω 時，電流是多少？",["2A","3A","4A","6A"],1],
+    ["電阻為 5Ω，電流為 2A，消耗功率是多少？",["10W","15W","20W","25W"],2],
+    ["兩個 4Ω 電阻串聯，總電阻是多少？",["2Ω","4Ω","8Ω","16Ω"],2],
+    ["兩個 6Ω 電阻並聯，等效電阻是多少？",["2Ω","3Ω","6Ω","12Ω"],1],
+    ["電荷量的單位是？",["伏特","安培","庫侖","歐姆"],2],
+    ["電容器主要儲存哪一種能量？",["電場能量","磁場能量","熱能","光能"],0],
+    ["電感器主要與哪一種能量儲存有關？",["化學能","磁場能量","聲能","核能"],1],
+    ["直流電（DC）的電流方向通常？",["週期性改變","固定不變","完全隨機","沒有方向"],1],
+    ["交流電（AC）的特徵為何？",["電流方向隨時間週期性改變","電壓永遠為零","電流永遠不變","只能用於電池"],0],
+    ["理想電流源的內阻為？",["零","無限大","1Ω","10Ω"],1],
+
+    ["一個 10Ω 電阻通過 2A 電流，其兩端電壓是多少？",["5V","10V","20V","40V"],2],
+    ["若電壓固定，電阻增加時，電流會如何變化？",["增加","減少","不變","變成無限大"],1],
+    ["電容器的電容量與哪個物理量有關？",["儲存電荷與兩端電壓的比值","電阻與電流的比值","功率與時間的比值","磁場與電流的比值"],0],
+    ["在純電阻交流電路中，電壓與電流的相位差為多少？",["0°","45°","90°","180°"],0],
+    ["電阻、電容與電感的英文縮寫依序為？",["R、C、L","C、R、L","L、C、R","R、L、C"],0]
+],
+
+signals: [
+    ["連續時間訊號通常以哪個符號表示時間？",["n","k","t","j"],2],
+    ["單位階躍函數 u(t) 在 t 大於 0 時為？",["0","1","-1","無限大"],1],
+    ["正弦訊號常見的角頻率單位是？",["Hz","rad/s","V","A"],1],
+    ["訊號的週期與頻率關係為？",["T=f","T=1/f","T=f²","T=2f"],1],
+    ["理想單位脈衝訊號常用符號為？",["u(t)","δ(t)","r(t)","x(t)"],1],
+    ["訊號能量通常使用哪一種運算？",["積分","微分","取最大值","取最小值"],0],
+    ["線性系統需要滿足哪兩項性質？",["加法性與齊次性","週期性與對稱性","連續性與可微性","穩定性與因果性"],0],
+    ["若系統輸出只與目前輸入有關，稱為？",["記憶系統","無記憶系統","非線性系統","不穩定系統"],1],
+    ["傅立葉轉換主要用來分析訊號的？",["頻率成分","重量","溫度","長度"],0],
+    ["取樣頻率至少需大於最高頻率的幾倍，才能避免混疊？",["1 倍","2 倍","3 倍","4 倍"],1],
+
+    ["若訊號頻率為 5Hz，其週期是多少？",["0.1 秒","0.2 秒","0.5 秒","5 秒"],1],
+    ["若週期為 0.01 秒，頻率是多少？",["10Hz","50Hz","100Hz","1000Hz"],2],
+    ["正弦訊號 x(t)=A sin(ωt) 中，A 代表什麼？",["頻率","振幅","週期","相位"],1],
+    ["正弦訊號中的 ω 代表什麼？",["角頻率","振幅","時間","直流分量"],0],
+    ["若訊號 x(t)=0，對所有時間都成立，稱為？",["單位階躍訊號","零訊號","正弦訊號","週期訊號"],1],
+    ["單位階躍函數 u(t) 在 t 小於 0 時通常為？",["0","1","-1","無限大"],0],
+    ["若 x(t) 是偶訊號，則滿足哪個條件？",["x(-t)=x(t)","x(-t)=-x(t)","x(t)=0","x(t)=1"],0],
+    ["若 x(t) 是奇訊號，則滿足哪個條件？",["x(-t)=x(t)","x(-t)=-x(t)","x(t)=1","x(t)>0"],1],
+    ["因果系統的輸出與哪一部分輸入有關？",["未來輸入","現在與過去輸入","只有未來輸入","完全無關"],1],
+    ["穩定系統通常指有界輸入會產生什麼輸出？",["無界輸出","有界輸出","永遠為零","無法計算"],1],
+
+    ["若訊號 x(t) 的時間軸向右平移 2 秒，應表示為？",["x(t+2)","x(t-2)","2x(t)","x(2t)"],1],
+    ["若 x(t) 的振幅乘以 3，新的訊號為？",["x(t)+3","x(t-3)","3x(t)","x(3t)"],2],
+    ["訊號與系統中的卷積運算常用來求什麼？",["線性時不變系統的輸出","訊號的顏色","電阻大小","時間單位"],0],
+    ["取樣頻率低於奈奎斯特率可能產生什麼現象？",["共振","混疊","完全消除雜訊","訊號放大"],1],
+    ["傅立葉級數主要用來表示哪一類訊號？",["週期訊號","只有常數訊號","隨機雜訊","所有非週期訊號"],0]
+]
+
+};
+
+
+// ==================================
+// 設定變數
+// ==================================
+
+let selectedSubject = [];
+let selectedTime = 20;
+
+let faceLandmarker = null;
+let handLandmarker = null;
+
+let modelsReady = false;
+let cameraReady = false;
+
+let gameState = "ready";
+
+let score = 0;
+
+// ==============================
+// 歷史排行榜紀錄
+// ==============================
+
+let playerName = "";
+
+let correctAnswers = 0;
+let totalAnswers = 0;
+
+let savedThisGame = false;
+
+const RANKING_KEY = "flashStepRanking";
+
+// 讀取歷史紀錄
+function getRankingData() {
+
+    try {
+
+        return JSON.parse(
+            localStorage.getItem(RANKING_KEY)
+        ) || [];
+
+    } catch (error) {
+
+        return [];
+
+    }
+
+}
+
+// 儲存歷史紀錄
+function saveGameRecord() {
+
+    if (savedThisGame) return;
+
+    savedThisGame = true;
+
+    const accuracy = totalAnswers === 0
+        ? 0
+        : Math.round(
+            correctAnswers / totalAnswers * 100
+        );
+
+    const records = getRankingData();
+
+    records.push({
+
+        name: playerName,
+        score: score,
+        accuracy: accuracy,
+        date: new Date().toLocaleString("zh-TW")
+
+    });
+
+    // 依最終分數由高到低排序
+    records.sort((a, b) => b.score - a.score);
+
+    localStorage.setItem(
+        RANKING_KEY,
+        JSON.stringify(records)
+    );
+
+}
+
+// 顯示排行榜
+function showLeaderboard() {
+
+    const records = getRankingData();
+
+    // 依分數重新排序
+    records.sort((a, b) => b.score - a.score);
+
+    const body = document.getElementById("leaderboardBody");
+
+    body.innerHTML = "";
+
+    document.getElementById("leaderboardEmpty").style.display =
+        records.length === 0 ? "block" : "none";
+
+    records.forEach((record, index) => {
+
+        const tr = document.createElement("tr");
+
+        const values = [
+            index + 1,
+            record.name,
+            record.score,
+            record.accuracy + "%"
+        ];
+
+        values.forEach(value => {
+
+            const td = document.createElement("td");
+
+            td.textContent = value;
+
+            tr.appendChild(td);
+
+        });
+
+        body.appendChild(tr);
+
+    });
+
+}
+
+// 夜晚模式設定
+const NIGHT_SCORE = 80;
+const NIGHT_SPEED = 13.2;
+
+function isNightMode() {
+    return score >= NIGHT_SCORE;
+}
+
+// 每100分切換一次背景，五種背景循環
+function getBackgroundTheme() {
+    return Math.floor(score / 80) % 5;
+}
+
+let life = 3;
+
+let player = {
+    x: 150,
+    y: 260,
+    targetY: 260,
+    width: 58,
+    height: 45
+
+    
+};
+let playerTrail = [];
+let playerBlinkStart = 0;
+
+const PLAYER_BLINK_DURATION = 1200;
+const PLAYER_BLINK_INTERVAL = 200;
+
+// 障礙物設定
+let obstacles = [];
+let obstacleTimer = 0;
+
+// 金幣設定
+let coins = [];
+let coinTimer = 0;
+
+// 炸彈設定
+let bombs = [];
+let bombTimer = 0;
+
+// 障礙物出現種類
+let nextObstacleType = "pipe";
+
+// 魚障礙物設定
+const FISH_SCORE = 180;
+
+// 聖誕模式設定
+const CHRISTMAS_SCORE = 350;
+
+// 戰車模式設定
+const TANK_SCORE = 400;
+
+function isChristmasMode() {
+    return score >= CHRISTMAS_SCORE && score < TANK_SCORE;
+}
+
+function isTankMode() {
+    return score >= TANK_SCORE && getBackgroundTheme() === 4;
+}
+
+// 雪花設定
+let snowflakes = [];
+
+for (let i = 0; i < 100; i++) {
+
+    snowflakes.push({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        size: 2 + Math.random() * 4,
+        speed: 1 + Math.random() * 3
+    });
+
+}
+
+// 水管速度
+const OBSTACLE_SPEED = 9.8;
+
+// 障礙物出現間隔
+const SPAWN_INTERVAL = 50;
+
+// 水管間距
+const PIPE_GAP = 160;
+
+let currentQuestion = null;
+let questionStartTime = 0;
+
+// 不重複出題系統
+let questionQueue = [];
+
+let detectedGesture = 0;
+let lastGestureTime = 0;
+
+let faceDetected = false;
+let lastVideoTime = -1;
+
+let faceLandmarks = [];
+let canAnswer = false;
+
+
+// =========================
+
+// ==============================
+// 排行榜頁面切換
+// ==============================
+
+document.getElementById("leaderboardBtn").addEventListener(
+    "click",
+    () => {
+
+        subjectScreen.classList.add("hidden");
+
+        document.getElementById("leaderboardScreen")
+            .classList.remove("hidden");
+
+        showLeaderboard();
+
+    }
+);
+
+document.getElementById("leaderboardBackBtn").addEventListener(
+    "click",
+    () => {
+
+        document.getElementById("leaderboardScreen")
+            .classList.add("hidden");
+
+        subjectScreen.classList.remove("hidden");
+
+    }
+);
+
+// ==================================
+// 第一頁：複選科目
+// ==================================
+
+let selectedSubjects = [];
+
+document.querySelectorAll("[data-subject]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        const subject = button.dataset.subject;
+
+        if (selectedSubjects.includes(subject)) {
+
+            // 已選取，再點一次就取消
+            selectedSubjects = selectedSubjects.filter(s => s !== subject);
+            button.classList.remove("selected");
+
+        } else {
+
+            // 加入選取科目
+            selectedSubjects.push(subject);
+            button.classList.add("selected");
+
+        }
+
+    });
+
+});
+
+
+// ==================================
+// 第二頁：選擇時間
+// ==================================
+
+document.getElementById("nextBtn").addEventListener("click", () => {
+
+    if (selectedSubjects.length === 0) {
+        alert("請至少選擇一個科目！");
+        return;
+    }
+
+    const names = selectedSubjects.map(subject => {
+        const button = document.querySelector(
+            "[data-subject='" + subject + "']"
+        );
+
+        return button.textContent.trim();
+    });
+
+    selectedInfo.textContent =
+        "目前選擇科目：" + names.join("、");
+
+    subjectScreen.classList.add("hidden");
+    timeScreen.classList.remove("hidden");
+
+});
+
+
+document.getElementById("backBtn").addEventListener("click", () => {
+
+    timeScreen.classList.add("hidden");
+    subjectScreen.classList.remove("hidden");
+
+});
+
+
+document.querySelectorAll("[data-time]").forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        document.querySelectorAll("[data-time]").forEach(b => {
+            b.classList.remove("selected");
+        });
+
+        button.classList.add("selected");
+
+        selectedTime = Number(button.dataset.time);
+
+    });
+
+});
+
+
+// ==================================
+// 載入 MediaPipe
+// ==================================
+
+async function loadModels() {
+
+    cameraStatus.textContent = "正在載入辨識模型...";
+
+    try {
+
+        const vision = await FilesetResolver.forVisionTasks(
+            "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+
+        faceLandmarker = await FaceLandmarker.createFromOptions(
+            vision,
+            {
+                baseOptions: {
+                    modelAssetPath:
+                        "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task",
+                    delegate: "GPU"
+                },
+                runningMode: "VIDEO",
+                numFaces: 1
+            }
+        );
+
+        handLandmarker = await HandLandmarker.createFromOptions(
+            vision,
+            {
+                baseOptions: {
+                    modelAssetPath:
+                        "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
+                    delegate: "GPU"
+                },
+                runningMode: "VIDEO",
+                numHands: 1
+            }
+        );
+
+        modelsReady = true;
+
+        cameraStatus.textContent =
+            "辨識模型已載入，請開啟鏡頭。";
+
+    } catch (error) {
+
+        console.error(error);
+
+        cameraStatus.textContent =
+            "模型載入失敗，請確認網路後重新整理。";
+
+    }
+
+}
+
+
+// ==================================
+// 開啟攝影機
+// ==================================
+
+async function openCamera() {
+
+    if (!modelsReady) {
+
+        cameraStatus.textContent =
+            "模型還在載入，請稍等。";
+
+        return;
+
+    }
+
+    try {
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                width: 640,
+                height: 480
+            },
+            audio: false
+        });
+
+        video.srcObject = stream;
+
+        await video.play();
+
+        cameraReady = true;
+
+        cameraStatus.textContent =
+            "鏡頭已開啟，可以開始遊戲！";
+
+    } catch (error) {
+
+        console.error(error);
+
+        cameraStatus.textContent =
+            "無法開啟鏡頭，請允許瀏覽器使用攝影機。";
+
+    }
+
+}
+
+
+document.getElementById("cameraBtn").addEventListener(
+    "click",
+    openCamera
+);
+
+
+// ==================================
+// 臉部辨識：控制高度
+// ==================================
+
+function detectFace() {
+
+    if (!cameraReady || !faceLandmarker) return;
+
+    const result = faceLandmarker.detectForVideo(
+        video,
+        performance.now()
+    );
+
+    faceLandmarks = result.faceLandmarks;
+
+    if (faceLandmarks.length > 0) {
+
+        const nose = faceLandmarks[0][1];
+
+        let target = (nose.y - 0.2) / 0.6;
+
+        target = Math.max(0, Math.min(1, target));
+
+        player.targetY = 70 + target * 390;
+
+        faceDetected = true;
+
+    } else {
+
+        faceDetected = false;
+
+    }
+
+}
+
+
+// ==================================
+// 手勢辨識：1～4 根手指
+// ==================================
+
+function detectHand() {
+
+    if (!cameraReady || !handLandmarker) return;
+
+    const result = handLandmarker.detectForVideo(
+        video,
+        performance.now()
+    );
+
+    if (result.landmarks.length > 0) {
+
+        const hand = result.landmarks[0];
+
+        let fingers = 0;
+
+        const tips = [8, 12, 16, 20];
+        const pips = [6, 10, 14, 18];
+
+        // 先判斷手指數量
+        for (let i = 0; i < 4; i++) {
+
+            if (
+                hand[tips[i]].y <
+                hand[pips[i]].y - 0.025
+            ) {
+                fingers++;
+            }
+
+        }
+
+        // 收回所有手指，就重新開放答題
+        if (fingers === 0) {
+
+            detectedGesture = 0;
+            canAnswer = true;
+
+            gestureText.textContent =
+                "手指已收回，可以重新回答";
+
+            return;
+
+        }
+
+        // 必須偵測到臉部
+        if (!faceLandmarks || faceLandmarks.length === 0) {
+
+            detectedGesture = 0;
+
+            gestureText.textContent =
+                "請將臉放在鏡頭前";
+
+            return;
+
+        }
+
+        const handCenter = hand[9];
+        const nose = faceLandmarks[0][1];
+
+        const dx = handCenter.x - nose.x;
+        const dy = handCenter.y - nose.y;
+
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        // 手離臉太遠，不接受答案
+        if (distance > 0.25) {
+
+            detectedGesture = 0;
+
+            gestureText.textContent =
+                "請將手移到臉部附近";
+
+            return;
+
+        }
+
+        detectedGesture = fingers;
+
+        gestureText.textContent =
+            "目前手勢：" + fingers + " 根手指";
+
+    } else {
+
+        detectedGesture = 0;
+        canAnswer = true;
+
+        gestureText.textContent =
+            "目前手勢：沒有偵測到手";
+
+    }
+
+}
+
+
+function updateRecognition() {
+
+    if (!cameraReady || video.readyState < 2) return;
+
+    if (video.currentTime !== lastVideoTime) {
+
+        lastVideoTime = video.currentTime;
+
+        detectFace();
+        detectHand();
+
+    }
+
+}
+
+
+// ==================================
+// 開始遊戲
+// ==================================
+
+function resetGame() {
+
+    score = 0;
+    life = 3;
+
+    // 重置本場答題統計
+    correctAnswers = 0;
+    totalAnswers = 0;
+
+    // 新的一場遊戲可以再次儲存
+    savedThisGame = false;
+
+    obstacles = [];
+    coins = [];
+    bombs = [];
+
+    playerTrail = [];
+
+    obstacleTimer = 0;
+    coinTimer = 0;
+    bombTimer = 0;
+    nextObstacleType = "pipe";
+
+    player.y = 260;
+    player.targetY = 260;
+
+    currentQuestion = null;
+    // 重新開始時，清空題目佇列
+    questionQueue = [];
+
+    detectedGesture = 0;
+    lastGestureTime = 0;
+    canAnswer = false;
+
+    scoreText.textContent = score;
+    lifeText.textContent = life;
+
+    gameState = "running";
+
+    statusText.textContent =
+        "遊戲開始！躲避上下水管！";
+
+    playerBlinkStart = 0;
+}
+
+
+document.getElementById("startBtn").addEventListener("click", () => {
+    playerName = document.getElementById("playerName")
+        .value.trim();
+
+    if (playerName === "") {
+
+        alert("請先輸入玩家暱稱！");
+
+        return;
+
+    }
+    if (!cameraReady) {
+
+        cameraStatus.textContent =
+            "請先開啟鏡頭！";
+
+        return;
+
+    }
+
+    if (!modelsReady) {
+
+        cameraStatus.textContent =
+            "辨識模型尚未載入完成！";
+
+        return;
+
+    }
+
+    timeScreen.classList.add("hidden");
+    subjectScreen.classList.add("hidden");
+
+    gameScreen.classList.remove("hidden");
+
+    resetGame();
+
+});
+
+
+document.getElementById("restartBtn").addEventListener(
+    "click",
+    resetGame
+);
+
+
+document.getElementById("menuBtn").addEventListener("click", () => {
+
+    gameScreen.classList.add("hidden");
+    subjectScreen.classList.remove("hidden");
+
+    gameState = "ready";
+
+});
+
+
+// ==================================
+// 隨機抽題
+// ==================================
+
+// ==================================
+// 隨機抽題：全部輪完才重新出題
+// ==================================
+
+function showQuestion() {
+
+    // 如果題目已經全部出完，重新建立題目佇列
+    if (questionQueue.length === 0) {
+
+        // 合併所有已選科目的題庫
+        let allQuestions = selectedSubjects.flatMap(subject => {
+
+            return questionBank[subject].map(question => ({
+                q: question[0],
+                options: question[1],
+                answer: question[2],
+                subject: subject
+            }));
+
+        });
+
+        // Fisher-Yates 洗牌，讓題目順序隨機
+        for (let i = allQuestions.length - 1; i > 0; i--) {
+
+            const j = Math.floor(Math.random() * (i + 1));
+
+            [allQuestions[i], allQuestions[j]] =
+                [allQuestions[j], allQuestions[i]];
+
+        }
+
+        // 建立新的一輪題目
+        questionQueue = allQuestions;
+
+    }
+
+    // 從佇列取出一題，取出後不會再次出現
+    currentQuestion = questionQueue.pop();
+
+    questionStartTime = performance.now();
+
+    detectedGesture = 0;
+
+    // 每次出現新題目，都必須先收回手指
+    canAnswer = false;
+
+    gameState = "question";
+
+    statusText.textContent =
+        "撞到水管！請比出 1～4 根手指回答！";
+
+}
+
+
+// ==================================
+// 扣除生命
+// ==================================
+
+function loseLife(message) {
+
+    life--;
+
+    lifeText.textContent = life;
+
+    currentQuestion = null;
+
+    if (life <= 0) {
+
+        gameState = "gameover";
+
+        // 遊戲結束，自動儲存成績
+        saveGameRecord();
+
+        statusText.textContent =
+            "生命歸零！遊戲結束！";
+
+    } else {
+
+        gameState = "running";
+
+        statusText.textContent = message;
+
+    }
+
+}
+
+
+// ==================================
+// 判斷答案
+// ==================================
+
+function checkAnswer() {
+
+    if (gameState !== "question") return;
+
+    if (!canAnswer) return;
+
+    if (detectedGesture < 1 || detectedGesture > 4) return;
+
+    const now = performance.now();
+
+    if (now - lastGestureTime < 1000) return;
+
+    lastGestureTime = now;
+
+    // 鎖定答題，必須收回手指才能再次回答
+    canAnswer = false;
+
+        // 每次正式回答都記錄一次
+    totalAnswers++;
+
+    if (detectedGesture - 1 === currentQuestion.answer) {
+
+        correctAnswers++;
+
+        score += 10;
+
+        scoreText.textContent = score;
+
+        currentQuestion = null;
+
+        gameState = "running";
+
+        statusText.textContent =
+            "答對了！繼續飛行！";
+
+    } else {
+
+        playerBlinkStart = performance.now();
+
+        loseLife("答錯了！生命減少！");
+
+    }
+
+}
+
+
+// ==================================
+// 產生上下水管
+// ==================================
+
+function createObstacle() {
+
+    const gapY = 90 + Math.random() * 300;
+
+    obstacles.push({
+
+        type: "pipe",
+
+        x: W + 50,
+
+        width: 85,
+
+        gapY: gapY,
+
+        gapHeight: PIPE_GAP,
+
+        speed: OBSTACLE_SPEED,
+
+        passed: false
+
+    });
+
+}
+
+// ==================================
+// 產生魚障礙物
+// ==================================
+
+function createFishObstacle() {
+
+    const fishY = 90 + Math.random() * 340;
+
+    obstacles.push({
+
+        type: "fish",
+
+        x: W + 50,
+
+        y: fishY,
+
+        width: 95,
+
+        height: 60,
+
+        speed: OBSTACLE_SPEED,
+
+        passed: false
+
+    });
+
+}
+
+
+// ==================================
+// 金幣系統
+// ==================================
+
+function createCoin() {
+
+    coins.push({
+        x: W + 30,
+        y: 70 + Math.random() * 350,
+        radius: 15,
+        speed: 7
+    });
+
+}
+
+function updateCoins() {
+
+    for (let i = coins.length - 1; i >= 0; i--) {
+
+        const coin = coins[i];
+
+        // 金幣向左移動
+        coin.x -= coin.speed;
+
+        // 判斷飛機是否碰到金幣
+        const dx = player.x - coin.x;
+        const dy = player.y - coin.y;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < coin.radius + 25) {
+
+            // 收集金幣加 5 分
+            score += 5;
+            scoreText.textContent = score;
+
+            coins.splice(i, 1);
+            continue;
+
+        }
+
+        // 移除離開畫面的金幣
+        if (coin.x < -30) {
+            coins.splice(i, 1);
+        }
+
+    }
+
+}
+
+function drawCoins() {
+
+    for (const coin of coins) {
+
+        ctx.save();
+
+        ctx.shadowBlur = 15;
+        ctx.shadowColor = "#ffd700";
+
+        // 金幣外圈
+        ctx.fillStyle = "#ffcc00";
+
+        ctx.beginPath();
+        ctx.arc(
+            coin.x,
+            coin.y,
+            coin.radius,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // 金幣內圈
+        ctx.fillStyle = "#fff2a6";
+
+        ctx.beginPath();
+        ctx.arc(
+            coin.x,
+            coin.y,
+            coin.radius - 4,
+            0,
+            Math.PI * 2
+        );
+        ctx.fill();
+
+        // 金幣符號
+        ctx.fillStyle = "#d99500";
+        ctx.font = "bold 19px Arial";
+        ctx.textAlign = "center";
+
+        ctx.fillText("$", coin.x, coin.y + 7);
+
+        ctx.restore();
+
+    }
+
+}
+
+
+// ==================================
+// 戰車與炸彈系統
+// ==================================
+
+function createBomb() {
+
+    // 隨機選擇發射角度
+    const angles = [10,20,30,40,50,60];
+
+    const angle = angles[
+        Math.floor(Math.random() * angles.length)
+    ];
+
+    // 角度轉成弧度
+    const rad = angle * Math.PI / 180;
+
+    // 炸彈速度
+    const speed = 15;
+
+    bombs.push({
+        x: 678,
+        y: 378,
+
+        vx: -speed * Math.cos(rad),
+        vy: -speed * Math.sin(rad),
+
+        gravity: 0.35,
+        radius: 21,
+        passed: false
+    });
+
+}
+
+// ==================================
+// 更新炸彈
+// ==================================
+
+function updateBombs() {
+
+    for (let i = bombs.length - 1; i >= 0; i--) {
+
+        const bomb = bombs[i];
+
+        // 炸彈移動
+        bomb.x += bomb.vx;
+        bomb.y += bomb.vy;
+
+        // 重力讓炸彈往下掉
+        bomb.vy += bomb.gravity;
+
+        // 飛機碰撞範圍
+        const playerLeft =
+            player.x - player.width / 2;
+
+        const playerRight =
+            player.x + player.width / 2;
+
+        const playerTop =
+            player.y - player.height / 2;
+
+        const playerBottom =
+            player.y + player.height / 2;
+
+        // 飛機與炸彈碰撞
+        const dx = Math.max(
+            playerLeft,
+            Math.min(bomb.x, playerRight)
+        );
+
+        const dy = Math.max(
+            playerTop,
+            Math.min(bomb.y, playerBottom)
+        );
+
+        const distance = Math.sqrt(
+            (bomb.x - dx) ** 2 +
+            (bomb.y - dy) ** 2
+        );
+
+        // 撞到炸彈
+        if (distance < bomb.radius) {
+
+            bombs.splice(i, 1);
+
+            showQuestion();
+
+            break;
+
+        }
+
+        // 成功躲過炸彈，加 10 分
+        if (
+            !bomb.passed &&
+            bomb.x + bomb.radius < playerLeft
+        ) {
+
+            bomb.passed = true;
+
+            score += 10;
+
+            scoreText.textContent = score;
+
+        }
+
+        // 炸彈離開畫面或掉到地面就移除
+        if (
+            bomb.x < -30 ||
+            bomb.y > 500
+        ) {
+
+            bombs.splice(i, 1);
+
+        }
+
+    }
+
+}
+
+// 繪製戰車
+function drawTank() {
+
+    ctx.save();
+
+    ctx.translate(830, 465);
+    ctx.scale(1.9, 2.5);
+
+    // 炮管
+    ctx.fillStyle = "#394b35";
+
+    ctx.fillRect(-75, -43, 80, 15);
+
+    // 炮口
+    ctx.fillStyle = "#202d24";
+
+    ctx.fillRect(-80, -46, 12, 21);
+
+    // 車身
+    ctx.fillStyle = "#526b43";
+
+    ctx.fillRect(-55, -35, 95, 30);
+
+    // 車身上方
+    ctx.fillStyle = "#6d8953";
+
+    ctx.fillRect(-30, -55, 55, 25);
+
+    // 炮塔
+    ctx.fillStyle = "#435b38";
+
+    ctx.beginPath();
+    ctx.arc(-5, -55, 20, Math.PI, 0);
+    ctx.fill();
+
+    // 履帶
+    ctx.fillStyle = "#252a27";
+
+    ctx.beginPath();
+    ctx.roundRect(-65, -12, 120, 25, 12);
+    ctx.fill();
+
+    // 履帶輪子
+    ctx.fillStyle = "#9aa18b";
+
+    for (let i = -50; i <= 40; i += 22) {
+
+        ctx.beginPath();
+        ctx.arc(i, 0, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+    }
+
+    ctx.restore();
+
+}
+
+
+// 繪製炸彈
+function drawBombs() {
+
+    for (const bomb of bombs) {
+
+        ctx.save();
+
+        ctx.translate(bomb.x, bomb.y);
+
+        // 炸彈本體
+        ctx.fillStyle = "#252525";
+
+        ctx.beginPath();
+        ctx.arc(0, 0, bomb.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 炸彈高光
+        ctx.fillStyle = "#777777";
+
+        ctx.beginPath();
+        ctx.arc(-5, -5, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 引信
+        ctx.strokeStyle = "#e4b65a";
+        ctx.lineWidth = 4;
+
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(7, -23);
+        ctx.stroke();
+
+        // 火花
+        ctx.fillStyle = "#ff9d27";
+
+        ctx.beginPath();
+        ctx.arc(8, -24, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+    }
+
+}
+
+
+// ==================================
+// 背景
+// ==================================
+
+
+function drawBackground() {
+
+    // 取得目前背景主題
+    const theme = getBackgroundTheme();
+
+    // 五種天空漸層顏色
+    const skyColors = [
+        ["#68c8ff", "#d7f4ff"], // 0 白天
+        ["#050b1f", "#182747"], // 1 夜晚
+        ["#ffb17a", "#75456f"], // 2 黃昏
+        ["#081426", "#344761"], // 3 雪地夜晚
+        ["#080d25", "#25205c"]  // 4 太空
+    ];
+
+    // 五種地面顏色
+    const groundColors = [
+        ["#64ad43", "#39822e"],
+        ["#252d3b", "#111827"],
+        ["#98604c", "#623b43"],
+        ["#e3f7ff", "#b4dce9"],
+        ["#252044", "#111126"]
+    ];
+
+    // =========================
+    // 天空漸層
+    // =========================
+
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+
+    sky.addColorStop(0, skyColors[theme][0]);
+    sky.addColorStop(1, skyColors[theme][1]);
+
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // =========================
+    // 0：白天
+    // =========================
+
+    if (theme === 0) {
+
+        // 太陽
+        ctx.fillStyle = "#fff2a3";
+
+        ctx.beginPath();
+        ctx.arc(820, 90, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 雲朵
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+
+        for (let i = 0; i < 5; i++) {
+
+            const x = (i * 230 + 100) % W;
+            const y = 80 + (i % 2) * 70;
+
+            ctx.beginPath();
+
+            ctx.arc(x, y, 25, 0, Math.PI * 2);
+            ctx.arc(x + 30, y - 10, 32, 0, Math.PI * 2);
+            ctx.arc(x + 60, y, 25, 0, Math.PI * 2);
+
+            ctx.fill();
+        }
+
+    }
+
+    // =========================
+    // 1：夜晚
+    // =========================
+
+    else if (theme === 1) {
+
+        // 月亮
+        ctx.fillStyle = "#fff1b8";
+
+        ctx.beginPath();
+        ctx.arc(820, 90, 32, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 星星
+        for (let i = 0; i < 55; i++) {
+
+            const x = (i * 137) % W;
+            const y = (i * 71) % 450;
+
+            const brightness =
+                0.3 + Math.abs(
+                    Math.sin(Date.now() / 500 + i)
+                ) * 0.7;
+
+            ctx.globalAlpha = brightness;
+            ctx.fillStyle = "white";
+
+            ctx.beginPath();
+            ctx.arc(x, y, 2, 0, Math.PI * 2);
+            ctx.fill();
+
+        }
+
+        ctx.globalAlpha = 1;
+
+    }
+
+    // =========================
+    // 2：黃昏
+    // =========================
+
+    else if (theme === 2) {
+
+        // 夕陽
+        ctx.fillStyle = "#ffdf91";
+
+        ctx.beginPath();
+        ctx.arc(760, 210, 65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 遠方山脈
+        ctx.fillStyle = "#9b6574";
+
+        ctx.beginPath();
+        ctx.moveTo(0, 420);
+        ctx.lineTo(180, 260);
+        ctx.lineTo(330, 390);
+        ctx.lineTo(500, 280);
+        ctx.lineTo(700, 410);
+        ctx.lineTo(850, 300);
+        ctx.lineTo(960, 400);
+        ctx.lineTo(960, 485);
+        ctx.lineTo(0, 485);
+        ctx.closePath();
+        ctx.fill();
+
+        // 近方山脈
+        ctx.fillStyle = "#65465d";
+
+        ctx.beginPath();
+        ctx.moveTo(0, 450);
+        ctx.lineTo(220, 350);
+        ctx.lineTo(400, 445);
+        ctx.lineTo(620, 350);
+        ctx.lineTo(800, 440);
+        ctx.lineTo(960, 370);
+        ctx.lineTo(960, 485);
+        ctx.lineTo(0, 485);
+        ctx.closePath();
+        ctx.fill();
+
+    }
+
+    // =========================
+    // 3：冰雪世界
+    // =========================
+
+    else if (theme === 3) {
+
+        // 遠方冰山
+        ctx.fillStyle = "rgba(255,255,255,0.75)";
+
+        ctx.beginPath();
+        ctx.moveTo(0, 420);
+        ctx.lineTo(150, 270);
+        ctx.lineTo(300, 420);
+        ctx.lineTo(470, 290);
+        ctx.lineTo(650, 420);
+        ctx.lineTo(820, 260);
+        ctx.lineTo(960, 420);
+        ctx.lineTo(960, 485);
+        ctx.lineTo(0, 485);
+        ctx.closePath();
+        ctx.fill();
+
+        // 冰晶裝飾
+        ctx.fillStyle = "rgba(255,255,255,0.8)";
+
+        for (let i = 0; i < 25; i++) {
+
+            const x = (i * 113) % W;
+            const y = (i * 67) % 440;
+
+            ctx.beginPath();
+            ctx.arc(x, y, 2 + (i % 3), 0, Math.PI * 2);
+            ctx.fill();
+
+        }
+
+    }
+
+    // =========================
+    // 4：太空
+    // =========================
+
+    else if (theme === 4) {
+
+        // 星星
+        for (let i = 0; i < 75; i++) {
+
+            const x = (i * 127) % W;
+            const y = (i * 83) % 460;
+
+            const brightness =
+                0.3 + Math.abs(
+                    Math.sin(Date.now() / 600 + i)
+                ) * 0.7;
+
+            ctx.globalAlpha = brightness;
+            ctx.fillStyle = "white";
+
+            ctx.beginPath();
+            ctx.arc(x, y, 1.5 + (i % 2), 0, Math.PI * 2);
+            ctx.fill();
+
+        }
+
+        ctx.globalAlpha = 1;
+
+        // 遠方星球
+        ctx.fillStyle = "#a18bff";
+
+        ctx.beginPath();
+        ctx.arc(790, 125, 42, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 星球環
+        ctx.strokeStyle = "#d0b9ff";
+        ctx.lineWidth = 7;
+
+        ctx.beginPath();
+        ctx.ellipse(790, 125, 65, 17, -0.3, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 小星球
+        ctx.fillStyle = "#ff9b9b";
+
+        ctx.beginPath();
+        ctx.arc(170, 260, 17, 0, Math.PI * 2);
+        ctx.fill();
+
+    }
+
+    // =========================
+    // 地面
+    // =========================
+
+    ctx.fillStyle = groundColors[theme][0];
+    ctx.fillRect(0, 485, W, 55);
+
+    ctx.fillStyle = groundColors[theme][1];
+    ctx.fillRect(0, 485, W, 8);
+
+}
+
+// ==================================
+// 玩家飛機
+// ==================================
+
+
+
+function drawPlayer() {
+
+    // 答錯後閃爍 3 下
+    if (playerBlinkStart > 0) {
+
+        const elapsed = performance.now() - playerBlinkStart;
+
+        if (elapsed < PLAYER_BLINK_DURATION) {
+
+            if (
+                Math.floor(elapsed / PLAYER_BLINK_INTERVAL) % 2 === 1
+            ) {
+                return;
+            }
+
+        } else {
+
+            playerBlinkStart = 0;
+
+        }
+
+    }
+
+    // 記錄飛機目前的位置
+    playerTrail.push({
+        x: player.x,
+        y: player.y
+    });
+
+    // 保留最近 14 個位置
+    if (playerTrail.length > 14) {
+        playerTrail.shift();
+    }
+
+    // =========================
+    // 流星式光尾
+    // =========================
+
+    ctx.save();
+
+    // 從飛機後方開始繪製
+    const trailLength = playerTrail.length;
+
+    for (let i = trailLength - 1; i > 0; i--) {
+
+        const current = playerTrail[i];
+        const previous = playerTrail[i - 1];
+
+        // 越遠的光尾越透明
+        const alpha = (i / trailLength) * 0.65;
+
+        // 光尾逐漸往左延伸
+        const x1 = player.x - 25 - (trailLength - i) * 12;
+        const x2 = player.x - 25 - (trailLength - i + 1) * 12;
+
+        const y1 = current.y;
+        const y2 = previous.y;
+
+        // 夜晚藍白色，白天金黃色
+        const color = isNightMode()
+            ? "185, 210, 255"
+            : "255, 200, 130";
+
+        ctx.beginPath();
+
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+
+        ctx.strokeStyle =
+            `rgba(${color}, ${alpha})`;
+
+        // 越靠近飛機，光尾越粗
+        ctx.lineWidth = 4 + (i / trailLength) * 11;
+
+        ctx.lineCap = "round";
+
+        // 發光效果
+        ctx.shadowBlur = 12;
+        ctx.shadowColor = isNightMode()
+            ? "#65caff"
+            : "#ffbd45";
+
+        ctx.stroke();
+
+    }
+
+    // 光尾最亮的核心
+    if (trailLength > 2) {
+
+        const oldest = playerTrail[0];
+
+        const gradient = ctx.createLinearGradient(
+            player.x - 25,
+            player.y,
+            player.x - 150,
+            oldest.y
+        );
+
+        gradient.addColorStop(
+            0,
+            isNightMode()
+                ? "rgba(220,245,255,0.9)"
+                : "rgba(255,245,190,0.9)"
+        );
+
+        gradient.addColorStop(
+            1,
+            isNightMode()
+                ? "rgba(80,170,255,0)"
+                : "rgba(255,150,30,0)"
+        );
+
+        ctx.beginPath();
+
+        ctx.moveTo(player.x - 25, player.y);
+        ctx.lineTo(player.x - 150, oldest.y);
+
+        ctx.strokeStyle = gradient;
+        ctx.lineWidth = 2;
+        ctx.lineCap = "round";
+
+        ctx.stroke();
+
+    }
+
+    ctx.restore();
+
+    // =========================
+    // 繪製原本的飛機
+    // =========================
+
+    ctx.save();
+
+    ctx.translate(player.x, player.y);
+
+    ctx.fillStyle = isNightMode() ? "#FFFFFF" : "#ffb52e";
+
+    ctx.beginPath();
+    ctx.moveTo(42, 0);
+    ctx.lineTo(-25, -17);
+    ctx.lineTo(-17, 0);
+    ctx.lineTo(-25, 17);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = isNightMode() ? "#DCE6F2" : "#e97824";
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-12, -30);
+    ctx.lineTo(12, -5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-12, 30);
+    ctx.lineTo(12, 5);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = "#ffffff";
+
+    ctx.beginPath();
+    ctx.arc(13, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+}
+
+
+
+
+// ==================================
+// 繪製水管
+// ==================================
+
+// ==================================
+// 繪製水管或聖誕樹
+// ==================================
+
+function drawPipe(o) {
+
+    const pipeWidth = o.width;
+
+    const topHeight =
+        o.gapY - o.gapHeight / 2;
+
+    const bottomY =
+        o.gapY + o.gapHeight / 2;
+
+    const bottomHeight =
+        485 - bottomY;
+
+    // 580 分後改成聖誕樹
+    if (isChristmasMode()) {
+
+        // 上方聖誕樹
+        ctx.fillStyle = "#087c38";
+
+        ctx.beginPath();
+        ctx.moveTo(o.x + pipeWidth / 2, 0);
+        ctx.lineTo(o.x, topHeight);
+        ctx.lineTo(o.x + pipeWidth, topHeight);
+        ctx.closePath();
+        ctx.fill();
+
+        // 下方聖誕樹
+        ctx.beginPath();
+        ctx.moveTo(o.x + pipeWidth / 2, 485);
+        ctx.lineTo(o.x, bottomY);
+        ctx.lineTo(o.x + pipeWidth, bottomY);
+        ctx.closePath();
+        ctx.fill();
+
+        // 樹幹
+        ctx.fillStyle = "#754321";
+
+        ctx.fillRect(
+            o.x + 34,
+            Math.max(0, topHeight - 35),
+            17,
+            35
+        );
+
+        ctx.fillRect(
+            o.x + 34,
+            bottomY,
+            17,
+            35
+        );
+
+        // 聖誕裝飾球
+        ctx.fillStyle = "#ff4040";
+
+        for (let i = 0; i < 4; i++) {
+
+            const x = o.x + 20 + i * 15;
+
+            const topY = 35 + i * 25;
+
+            if (topY < topHeight - 10) {
+
+                ctx.beginPath();
+                ctx.arc(x, topY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+            }
+
+            const bottomDecorationY =
+                450 - i * 25;
+
+            if (bottomDecorationY > bottomY + 10) {
+
+                ctx.beginPath();
+                ctx.arc(
+                    x,
+                    bottomDecorationY,
+                    5,
+                    0,
+                    Math.PI * 2
+                );
+                ctx.fill();
+
+            }
+
+        }
+
+        // 金色星星
+        ctx.fillStyle = "#ffdf45";
+        ctx.font = "25px Arial";
+        ctx.textAlign = "center";
+
+        ctx.fillText(
+            "★",
+            o.x + pipeWidth / 2,
+            28
+        );
+
+        ctx.fillText(
+            "★",
+            o.x + pipeWidth / 2,
+            480
+        );
+
+        return;
+
+    }
+
+    // 原本水管
+    ctx.fillStyle = isNightMode() ? "#FFD700" : "#20a83a";
+
+    ctx.fillRect(o.x, 0, pipeWidth, topHeight);
+
+    ctx.fillRect(o.x, bottomY, pipeWidth, bottomHeight);
+
+    ctx.fillStyle = isNightMode() ? "#B8860B" : "#14752b";
+
+    ctx.fillRect(o.x, 0, 9, topHeight);
+    ctx.fillRect(o.x + pipeWidth - 9, 0, 9, topHeight);
+
+    ctx.fillRect(o.x, bottomY, 9, bottomHeight);
+    ctx.fillRect(o.x + pipeWidth - 9, bottomY, 9, bottomHeight);
+
+    ctx.fillStyle = isNightMode() ? "#FFEA70" : "#35d653";
+
+    ctx.fillRect(o.x - 8, topHeight - 22, pipeWidth + 16, 22);
+    ctx.fillRect(o.x - 8, bottomY, pipeWidth + 16, 22);
+
+    ctx.fillStyle = "rgba(255,255,255,0.25)";
+
+    ctx.fillRect(o.x + 18, 0, 10, Math.max(0, topHeight - 22));
+
+    ctx.fillRect(
+        o.x + 18,
+        bottomY + 22,
+        10,
+        Math.max(0, bottomHeight - 22)
+    );
+
+}
+// ==================================
+// 繪製魚
+// ==================================
+
+function drawFish(o) {
+
+    ctx.save();
+
+    ctx.translate(o.x + o.width / 2, o.y);
+
+    // 魚尾巴
+    const tailMove = Math.sin(performance.now() / 120) * 7;
+
+    ctx.fillStyle = "#ff914d";
+
+    ctx.beginPath();
+
+    ctx.moveTo(25, 0);
+
+    ctx.lineTo(48, -18 + tailMove);
+
+    ctx.lineTo(48, 18 + tailMove);
+
+    ctx.closePath();
+
+    ctx.fill();
+
+    // 魚身體
+    ctx.fillStyle = "#ffb347";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        0,
+        0,
+        35,
+        22,
+        0,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // 魚鰭
+    ctx.fillStyle = "#e97835";
+
+    ctx.beginPath();
+
+    ctx.moveTo(-5, -12);
+    ctx.lineTo(5, -32);
+    ctx.lineTo(17, -12);
+
+    ctx.closePath();
+
+    ctx.fill();
+
+    // 魚眼睛
+    ctx.fillStyle = "white";
+
+    ctx.beginPath();
+
+    ctx.arc(-20, -5, 6, 0, Math.PI * 2);
+
+    ctx.fill();
+
+    ctx.fillStyle = "#222";
+
+    ctx.beginPath();
+
+    ctx.arc(-22, -5, 3, 0, Math.PI * 2);
+
+    ctx.fill();
+
+    // 魚嘴巴
+    ctx.strokeStyle = "#a34b28";
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+
+    ctx.arc(-32, 5, 6, -0.8, 0.8);
+
+    ctx.stroke();
+
+    ctx.restore();
+
+}
+
+// ==================================
+// 繪製麋鹿
+// ==================================
+
+function drawReindeer(o) {
+
+    ctx.save();
+
+    ctx.translate(o.x + o.width / 2, o.y);
+
+    // 麋鹿身體
+    ctx.fillStyle = "#9b572d";
+
+    ctx.beginPath();
+    ctx.ellipse(0, 5, 34, 19, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 腳
+    ctx.strokeStyle = "#66391f";
+    ctx.lineWidth = 6;
+
+    for (let i = -20; i <= 20; i += 20) {
+
+        ctx.beginPath();
+        ctx.moveTo(i, 15);
+        ctx.lineTo(i - 3, 30);
+        ctx.stroke();
+
+    }
+
+    // 頭
+    ctx.fillStyle = "#a96738";
+
+    ctx.beginPath();
+    ctx.arc(29, -13, 16, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 鼻子
+    ctx.fillStyle = "#e52b38";
+
+    ctx.beginPath();
+    ctx.arc(43, -9, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 眼睛
+    ctx.fillStyle = "white";
+
+    ctx.beginPath();
+    ctx.arc(32, -18, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#222";
+
+    ctx.beginPath();
+    ctx.arc(34, -18, 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 鹿角
+    ctx.strokeStyle = "#754321";
+    ctx.lineWidth = 4;
+
+    ctx.beginPath();
+
+    ctx.moveTo(25, -25);
+    ctx.lineTo(17, -38);
+    ctx.lineTo(10, -43);
+
+    ctx.moveTo(17, -38);
+    ctx.lineTo(20, -47);
+
+    ctx.moveTo(34, -25);
+    ctx.lineTo(40, -38);
+    ctx.lineTo(48, -43);
+
+    ctx.moveTo(40, -38);
+    ctx.lineTo(38, -47);
+
+    ctx.stroke();
+
+    // 尾巴
+    ctx.fillStyle = "white";
+
+    ctx.beginPath();
+    ctx.arc(-34, 0, 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+
+}
+
+
+
+// ==================================
+// 雪花動畫
+// ==================================
+
+function updateSnow() {
+
+    if (!isChristmasMode()) return;
+
+    for (const snow of snowflakes) {
+
+        snow.y += snow.speed;
+        snow.x += Math.sin(snow.y / 30) * 0.5;
+
+        if (snow.y > H) {
+            snow.y = -10;
+            snow.x = Math.random() * W;
+        }
+
+        if (snow.x > W) snow.x = 0;
+        if (snow.x < 0) snow.x = W;
+    }
+}
+
+function drawSnow() {
+
+    if (!isChristmasMode()) return;
+
+    ctx.fillStyle = "white";
+
+    for (const snow of snowflakes) {
+        ctx.beginPath();
+        ctx.arc(snow.x, snow.y, snow.size, 0, Math.PI * 2);
+        ctx.fill();
+    }
+}
+
+
+function drawObstacles() {
+
+    for (const o of obstacles) {
+
+        if (o.type === "pipe") {
+
+            drawPipe(o);
+
+        } else if (o.type === "fish") {
+
+            if (isChristmasMode()) {
+
+                drawReindeer(o);
+
+            } else {
+
+                drawFish(o);
+
+            }
+
+        }
+
+    }
+
+}
+
+
+// ==================================
+// 更新遊戲與碰撞
+// ==================================
+
+function updateGame() {
+
+    if (gameState !== "running") return;
+
+    if (faceDetected) {
+
+        player.y +=
+            (player.targetY - player.y) * 0.10;
+
+    }
+
+    player.y = Math.max(
+        25,
+        Math.min(500, player.y)
+    );
+
+    // =========================
+// 金幣生成
+// =========================
+
+    coinTimer++;
+
+    if (coinTimer >= 90) {
+
+        createCoin();
+
+        coinTimer = 0;
+
+    }
+
+// 更新金幣位置與碰撞
+    updateCoins();
+
+    // =========================
+// 戰車發射炸彈
+// =========================
+
+    if (isTankMode()) {
+
+        bombTimer++;
+
+        if (bombTimer >= 75) {
+
+            createBomb();
+
+            bombTimer = 0;
+
+        }
+
+        updateBombs();
+
+    } else {
+
+        bombs = [];
+        bombTimer = 0;
+
+    }
+
+
+    // 戰車模式開始時，清除原本的水管和魚
+    if (isTankMode()) {
+        obstacles = [];
+    }
+
+    obstacleTimer++;
+
+    if (obstacleTimer >= SPAWN_INTERVAL) {
+
+    // 戰車出現後，不再生成水管和魚
+        if (!isTankMode()) {
+
+            if (score < FISH_SCORE) {
+
+                createObstacle();
+
+            } else {
+
+            // 魚與水管交替出現
+                if (nextObstacleType === "pipe") {
+
+                    createObstacle();
+                    nextObstacleType = "fish";
+
+                } else {
+
+                    createFishObstacle();
+                    nextObstacleType = "pipe";
+
+                }
+
+            }
+
+        }
+
+    obstacleTimer = 0;
+
+}
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+
+    const o = obstacles[i];
+
+    const speed = isNightMode() ? NIGHT_SPEED : OBSTACLE_SPEED;
+    o.x -= score >= 500 ? speed * 1.3 : speed;
+
+    const playerLeft =
+        player.x - player.width / 2;
+
+    const playerRight =
+        player.x + player.width / 2;
+
+    const playerTop =
+        player.y - player.height / 2;
+
+    const playerBottom =
+        player.y + player.height / 2;
+
+    let hit = false;
+
+    // =========================
+    // 水管碰撞判斷
+    // =========================
+
+    if (o.type === "pipe") {
+
+        const pipeLeft = o.x;
+        const pipeRight = o.x + o.width;
+
+        const topHeight =
+            o.gapY - o.gapHeight / 2;
+
+        const bottomY =
+            o.gapY + o.gapHeight / 2;
+
+        const horizontalHit =
+            playerRight > pipeLeft &&
+            playerLeft < pipeRight;
+
+        const hitTop =
+            playerTop < topHeight;
+
+        const hitBottom =
+            playerBottom > bottomY;
+
+        hit = horizontalHit && (hitTop || hitBottom);
+
+    }
+
+    // =========================
+    // 魚碰撞判斷
+    // =========================
+
+    else if (o.type === "fish") {
+
+        const fishLeft = o.x + 12;
+        const fishRight = o.x + 83;
+
+        const fishTop = o.y - 24;
+        const fishBottom = o.y + 24;
+
+        hit =
+            playerRight > fishLeft &&
+            playerLeft < fishRight &&
+            playerBottom > fishTop &&
+            playerTop < fishBottom;
+
+    }
+
+    // =========================
+    // 撞到障礙物
+    // =========================
+
+    if (hit) {
+
+        obstacles.splice(i, 1);
+
+        showQuestion();
+
+        break;
+
+    }
+
+    // =========================
+    // 成功通過障礙物
+    // =========================
+
+    const obstacleRight = o.x + o.width;
+
+    if (!o.passed && playerLeft > obstacleRight) {
+
+        o.passed = true;
+
+        score += 10;
+
+        scoreText.textContent = score;
+
+    }
+
+    // 移除離開畫面的障礙物
+    if (o.x < -150) {
+
+        obstacles.splice(i, 1);
+
+    }
+
+}
+}
+
+
+// ==================================
+// 答題畫面
+// ==================================
+
+function drawQuestion() {
+
+    ctx.fillStyle = "rgba(0,0,0,0.84)";
+
+    ctx.fillRect(0, 0, W, H);
+
+    if (!currentQuestion) return;
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#ffe36e";
+
+    ctx.font = "bold 36px Microsoft JhengHei";
+
+    ctx.fillText(
+        "知識挑戰！",
+        W / 2,
+        85
+    );
+
+    ctx.fillStyle = "#8bd5ff";
+
+    ctx.font = "20px Microsoft JhengHei";
+
+    const subjectButton = document.querySelector(
+    "[data-subject='" + currentQuestion.subject + "']"
+);
+
+ctx.fillText(
+    subjectButton.textContent.trim(),
+    W / 2,
+    125
+);
+
+    ctx.fillStyle = "white";
+
+    ctx.font = "bold 27px Microsoft JhengHei";
+
+    ctx.fillText(
+        currentQuestion.q,
+        W / 2,
+        190
+    );
+
+    ctx.font = "23px Microsoft JhengHei";
+
+    for (let i = 0; i < 4; i++) {
+
+        const x = 190 + (i % 2) * 320;
+
+        const y = 255 + Math.floor(i / 2) * 85;
+
+        ctx.fillStyle = "#246eaa";
+
+        ctx.fillRect(
+            x,
+            y,
+            270,
+            60
+        );
+
+        ctx.fillStyle = "white";
+
+        ctx.fillText(
+            (i + 1) + ". " + currentQuestion.options[i],
+            x + 135,
+            y + 39
+        );
+
+    }
+
+    const seconds = Math.max(
+        0,
+        selectedTime - Math.floor(
+            (performance.now() - questionStartTime) / 1000
+        )
+    );
+
+    ctx.fillStyle = "#ffe36e";
+
+    ctx.font = "22px Microsoft JhengHei";
+
+    ctx.fillText(
+        "請比出選項數字回答",
+        W / 2,
+        450
+    );
+
+    ctx.fillText(
+        "剩餘時間：" + seconds + " 秒",
+        W / 2,
+        500
+    );
+
+    if (seconds <= 0) {
+
+        // 逾時也算一次答錯
+        totalAnswers++;
+
+        loseLife("時間到！生命減少！");
+
+    }
+
+}
+
+
+// ==================================
+// 遊戲結束
+// ==================================
+
+function drawGameOver() {
+
+    ctx.fillStyle = "rgba(0,0,0,0.88)";
+
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#ff6b6b";
+
+    ctx.font = "bold 48px Microsoft JhengHei";
+
+    ctx.fillText(
+        "遊戲結束！",
+        W / 2,
+        120
+    );
+
+    ctx.fillStyle = "white";
+
+    ctx.font = "27px Microsoft JhengHei";
+
+    ctx.fillText(
+        "玩家：" + playerName,
+        W / 2,
+        185
+    );
+
+    ctx.fillText(
+        "最終分數：" + score,
+        W / 2,
+        240
+    );
+
+    const accuracy = totalAnswers === 0
+        ? 0
+        : Math.round(
+            correctAnswers / totalAnswers * 100
+        );
+
+    ctx.fillStyle = "#8bd5ff";
+
+    ctx.fillText(
+        "答對題數：" + correctAnswers +
+        " / " + totalAnswers,
+        W / 2,
+        300
+    );
+
+    ctx.fillText(
+        "答對率：" + accuracy + "%",
+        W / 2,
+        350
+    );
+
+    ctx.fillStyle = "#ffe36e";
+
+    ctx.font = "22px Microsoft JhengHei";
+
+    ctx.fillText(
+        "成績已儲存至歷史排行榜！",
+        W / 2,
+        420
+    );
+
+    ctx.fillText(
+        "按下重新開始即可再次挑戰",
+        W / 2,
+        465
+    );
+
+}
+
+
+// ==================================
+// 遊戲開始畫面
+// ==================================
+
+function drawReady() {
+
+    ctx.fillStyle = "rgba(0,0,0,0.45)";
+
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "white";
+
+    ctx.font = "bold 40px Microsoft JhengHei";
+
+    ctx.fillText(
+        "空中躲避大冒險",
+        W / 2,
+        220
+    );
+
+}
+
+
+// ==================================
+// 主遊戲迴圈
+// ==================================
+
+function gameLoop() {
+
+    requestAnimationFrame(gameLoop);
+
+    updateRecognition();
+    updateSnow();
+
+    if (gameState === "running") {
+
+        updateGame();
+
+    }
+
+    drawBackground();
+
+drawSnow();
+
+// 戰車模式才繪製戰車
+if (isTankMode()) {
+    drawTank();
+}
+
+drawObstacles();
+
+// 金幣
+drawCoins();
+
+// 炸彈
+drawBombs();
+
+drawPlayer();
+
+    if (gameState === "ready") {
+
+        drawReady();
+
+    }
+
+    if (gameState === "question") {
+
+        drawQuestion();
+
+        checkAnswer();
+
+    }
+
+    if (gameState === "gameover") {
+
+        drawGameOver();
+
+    }
+
+    if (gameState === "running" && !faceDetected) {
+
+        statusText.textContent =
+            "尚未偵測到臉部，請將臉放在鏡頭前。";
+
+    }
+
+}
+
+
+// ==================================
+// 啟動
+// ==================================
+
+loadModels();
+
+gameLoop();
+
+</script>
+
+</body>
+</html>
